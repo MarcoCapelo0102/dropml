@@ -694,6 +694,18 @@
   <div class="sidebar">
 
     <div class="sidebar-section">
+      <h3>🤖 IA (Groq)</h3>
+      <div class="config-field">
+        <label>Groq API Key</label>
+        <input type="password" id="groq-key" placeholder="gsk_..." value="" />
+      </div>
+      <button class="btn-connect btn-primary" style="background:var(--ai-purple);color:#fff;" onclick="connectGroq()">Salvar Chave IA</button>
+      <div style="font-size:10px;color:var(--text3);font-family:var(--mono);margin-top:6px;">
+        Grátis em console.groq.com
+      </div>
+    </div>
+
+    <div class="sidebar-section">
       <h3>🟡 Mercado Livre</h3>
       <div class="config-field">
         <label>App ID (Client ID)</label>
@@ -983,6 +995,7 @@ const SHOP_BASE = VIA_PROXY ? `http://localhost:${window.location.port}/shopee` 
 // STATE
 // ═══════════════════════════════════
 const state = {
+  groqKey: localStorage.getItem('groq_key') || '',
   mlToken: '',
   mlClientId: '',
   shopeeToken: '',
@@ -998,6 +1011,15 @@ const state = {
 // ═══════════════════════════════════
 // NAVIGATION
 // ═══════════════════════════════════
+// Auto-fill saved Groq key
+window.addEventListener('DOMContentLoaded', () => {
+  const saved = localStorage.getItem('groq_key');
+  if (saved) {
+    document.getElementById('groq-key').value = saved;
+    state.groqKey = saved;
+  }
+});
+
 function showPage(id) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -1008,6 +1030,14 @@ function showPage(id) {
 // ═══════════════════════════════════
 // API CONNECTIONS
 // ═══════════════════════════════════
+function connectGroq() {
+  const key = document.getElementById('groq-key').value.trim();
+  if (!key || !key.startsWith('gsk_')) { showNotif('⚠️ Chave inválida. Deve começar com gsk_'); return; }
+  state.groqKey = key;
+  localStorage.setItem('groq_key', key);
+  showNotif('✅ Groq API Key salva!');
+}
+
 function connectML() {
   const token = document.getElementById('ml-token').value.trim();
   const clientId = document.getElementById('ml-client-id').value.trim();
@@ -1070,20 +1100,27 @@ Responda sempre em português brasileiro. Seja específico e prático. Use forma
 }
 
 async function callAI(userMsg, systemOverride) {
-  const messages = [...state.chatHistory, { role: 'user', content: userMsg }];
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
+  if (!state.groqKey) throw new Error('Configure sua Groq API Key na sidebar!');
+  const messages = [
+    { role: 'system', content: systemOverride || getSystemWithContext() },
+    ...state.chatHistory,
+    { role: 'user', content: userMsg }
+  ];
+  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${state.groqKey}`
+    },
     body: JSON.stringify({
-      model: 'claude-sonnet-4-20250514',
-      max_tokens: 1000,
-      system: systemOverride || getSystemWithContext(),
-      messages,
-      tools: [{ type: 'web_search_20250305', name: 'web_search' }]
+      model: 'llama-3.3-70b-versatile',
+      max_tokens: 1024,
+      messages
     })
   });
   const data = await res.json();
-  return data.content.filter(b => b.type === 'text').map(b => b.text).join('\n');
+  if (data.error) throw new Error(data.error.message);
+  return data.choices?.[0]?.message?.content || '';
 }
 
 function addChatMsg(role, content) {
@@ -1198,18 +1235,25 @@ Retorne SOMENTE JSON válido (sem markdown) com:
 }`;
 
   try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
+    if (!state.groqKey) { setAdStatus('error', '⚠️ Configure a Groq API Key na sidebar!'); return; }
+    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${state.groqKey}`
+      },
       body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 1000,
-        system: 'Você é um especialista em anúncios do Mercado Livre Brasil. Retorne apenas JSON puro, sem markdown, sem texto extra.',
-        messages: [{ role: 'user', content: prompt }]
+        model: 'llama-3.3-70b-versatile',
+        max_tokens: 1024,
+        messages: [
+          { role: 'system', content: 'Você é um especialista em anúncios do Mercado Livre Brasil. Retorne apenas JSON puro, sem markdown, sem texto extra.' },
+          { role: 'user', content: prompt }
+        ]
       })
     });
     const data = await res.json();
-    const txt = data.content.find(b => b.type === 'text')?.text || '';
+    if (data.error) throw new Error(data.error.message);
+    const txt = data.choices?.[0]?.message?.content || '';
     const clean = txt.replace(/```json|```/g, '').trim();
     const ad = JSON.parse(clean);
 

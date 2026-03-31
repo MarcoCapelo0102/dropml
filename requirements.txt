@@ -1,0 +1,2 @@
+# DropML PRO usa apenas stdlib do Python 3
+# Nenhuma dependência externa necessária

@@ -674,6 +674,9 @@
     <div class="tab" onclick="showPage('margem')" id="tab-margem">
       <span class="dot" style="background:var(--green)"></span>Margem
     </div>
+    <div class="tab" onclick="showPage('config')" id="tab-config">
+      <span class="dot" style="background:var(--text3)"></span>⚙️ Config
+    </div>
   </div>
 
   <div class="spacer"></div>
@@ -693,54 +696,21 @@
   <!-- SIDEBAR -->
   <div class="sidebar">
 
-    <div class="sidebar-section">
-      <h3>🤖 IA (Groq)</h3>
-      <div class="config-field">
-        <label>Groq API Key</label>
-        <input type="password" id="groq-key" placeholder="gsk_..." value="" />
+    <div class="sidebar-section" style="padding:12px 16px;">
+      <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="showPage('config')">
+        ⚙️ Configurar APIs
+      </button>
+      <div id="sidebar-status" style="margin-top:10px;display:flex;flex-direction:column;gap:6px;">
+        <div class="api-badge" id="badge-groq" style="width:100%;justify-content:flex-start;gap:8px;">
+          <div class="led"></div><span>Groq IA</span>
+        </div>
+        <div class="api-badge" id="badge-ml" style="width:100%;justify-content:flex-start;gap:8px;">
+          <div class="led"></div><span>Mercado Livre</span>
+        </div>
+        <div class="api-badge" id="badge-shopee" style="width:100%;justify-content:flex-start;gap:8px;">
+          <div class="led"></div><span>Shopee</span>
+        </div>
       </div>
-      <button class="btn-connect btn-primary" style="background:var(--ai-purple);color:#fff;" onclick="connectGroq()">Salvar Chave IA</button>
-      <div style="font-size:10px;color:var(--text3);font-family:var(--mono);margin-top:6px;">
-        Grátis em console.groq.com
-      </div>
-    </div>
-
-    <div class="sidebar-section">
-      <h3>🟡 Mercado Livre</h3>
-      <div class="config-field">
-        <label>App ID (Client ID)</label>
-        <input type="text" id="ml-client-id" placeholder="Ex: 123456789" />
-      </div>
-      <div class="config-field">
-        <label>Client Secret</label>
-        <input type="password" id="ml-client-secret" placeholder="••••••••••••" />
-      </div>
-      <div class="config-field">
-        <label>Access Token</label>
-        <input type="password" id="ml-token" placeholder="APP_USR-..." />
-      </div>
-      <button class="btn-connect btn-ml" onclick="connectML()">Conectar ML</button>
-    </div>
-
-    <div class="sidebar-section">
-      <h3>🟠 Shopee</h3>
-      <div class="config-field">
-        <label>Partner ID</label>
-        <input type="text" id="shopee-partner-id" placeholder="Ex: 1234567" />
-      </div>
-      <div class="config-field">
-        <label>Partner Key</label>
-        <input type="password" id="shopee-partner-key" placeholder="••••••••••••" />
-      </div>
-      <div class="config-field">
-        <label>Shop ID</label>
-        <input type="text" id="shopee-shop-id" placeholder="Ex: 9876543" />
-      </div>
-      <div class="config-field">
-        <label>Access Token</label>
-        <input type="password" id="shopee-token" placeholder="••••••••••••" />
-      </div>
-      <button class="btn-connect btn-shopee" onclick="connectShopee()">Conectar Shopee</button>
     </div>
 
     <div class="quick-prompts">
@@ -977,6 +947,102 @@
       </div>
     </div>
 
+    <!-- CONFIG PAGE -->
+    <div class="page" id="page-config">
+      <div class="page-header">
+        <h2>⚙️ Configuração de APIs</h2>
+        <p>Configure suas chaves de acesso para usar todas as funcionalidades</p>
+      </div>
+
+      <div style="flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:20px;">
+
+        <!-- GROQ -->
+        <div class="panel" style="border-color:rgba(124,58,237,0.4);">
+          <h3 style="font-size:15px;">
+            <div class="icon" style="background:rgba(124,58,237,0.2);width:32px;height:32px;font-size:16px;">🤖</div>
+            Groq — IA (Grátis)
+            <span id="cfg-badge-groq" style="margin-left:auto;font-size:10px;font-family:var(--mono);padding:3px 8px;border-radius:4px;background:var(--card2);color:var(--text3);">não configurado</span>
+          </h3>
+          <p style="font-size:12px;color:var(--text2);line-height:1.6;">
+            A IA do DropML PRO usa o Groq (gratuito). Crie sua chave em
+            <a href="https://console.groq.com" target="_blank" style="color:var(--ai-light);">console.groq.com</a>
+            → API Keys → Create API Key.
+          </p>
+          <div style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;">
+            <div class="form-field">
+              <label>Groq API Key</label>
+              <input type="password" id="cfg-groq-key" placeholder="gsk_..." />
+            </div>
+            <button class="btn btn-primary" onclick="saveGroq()" style="height:36px;">Salvar</button>
+          </div>
+          <div style="font-size:11px;color:var(--text3);font-family:var(--mono);">
+            Modelo: llama-3.3-70b-versatile • Limite: gratuito
+          </div>
+        </div>
+
+        <!-- MERCADO LIVRE -->
+        <div class="panel" style="border-color:rgba(255,230,0,0.3);">
+          <h3 style="font-size:15px;">
+            <div class="icon" style="background:rgba(255,230,0,0.15);width:32px;height:32px;font-size:16px;">🛒</div>
+            Mercado Livre API
+            <span id="cfg-badge-ml" style="margin-left:auto;font-size:10px;font-family:var(--mono);padding:3px 8px;border-radius:4px;background:var(--card2);color:var(--text3);">não configurado</span>
+          </h3>
+          <p style="font-size:12px;color:var(--text2);line-height:1.6;">
+            Acesse <a href="https://developers.mercadolivre.com.br" target="_blank" style="color:var(--ml-yellow);">developers.mercadolivre.com.br</a>,
+            crie um app e gere o Access Token via OAuth.
+          </p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="form-field">
+              <label>App ID (Client ID)</label>
+              <input type="text" id="cfg-ml-client-id" placeholder="Ex: 123456789" />
+            </div>
+            <div class="form-field">
+              <label>Client Secret</label>
+              <input type="password" id="cfg-ml-client-secret" placeholder="••••••••••••" />
+            </div>
+          </div>
+          <div class="form-field">
+            <label>Access Token</label>
+            <input type="password" id="cfg-ml-token" placeholder="APP_USR-..." />
+          </div>
+          <button class="btn btn-yellow" onclick="saveML()" style="align-self:flex-start;">✅ Conectar ML</button>
+        </div>
+
+        <!-- SHOPEE -->
+        <div class="panel" style="border-color:rgba(238,77,45,0.3);">
+          <h3 style="font-size:15px;">
+            <div class="icon" style="background:rgba(238,77,45,0.15);width:32px;height:32px;font-size:16px;">🧡</div>
+            Shopee Open Platform
+            <span id="cfg-badge-shopee" style="margin-left:auto;font-size:10px;font-family:var(--mono);padding:3px 8px;border-radius:4px;background:var(--card2);color:var(--text3);">não configurado</span>
+          </h3>
+          <p style="font-size:12px;color:var(--text2);line-height:1.6;">
+            Acesse <a href="https://open.shopee.com" target="_blank" style="color:var(--shopee-light);">open.shopee.com</a>,
+            crie um app de parceiro e gere as credenciais.
+          </p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="form-field">
+              <label>Partner ID</label>
+              <input type="text" id="cfg-shopee-partner-id" placeholder="Ex: 1234567" />
+            </div>
+            <div class="form-field">
+              <label>Shop ID</label>
+              <input type="text" id="cfg-shopee-shop-id" placeholder="Ex: 9876543" />
+            </div>
+          </div>
+          <div class="form-field">
+            <label>Partner Key</label>
+            <input type="password" id="cfg-shopee-partner-key" placeholder="••••••••••••" />
+          </div>
+          <div class="form-field">
+            <label>Access Token</label>
+            <input type="password" id="cfg-shopee-token" placeholder="••••••••••••" />
+          </div>
+          <button class="btn btn-orange" onclick="saveShopee()" style="align-self:flex-start;">✅ Conectar Shopee</button>
+        </div>
+
+      </div>
+    </div>
+
   </div>
 </div>
 
@@ -1011,12 +1077,41 @@ const state = {
 // ═══════════════════════════════════
 // NAVIGATION
 // ═══════════════════════════════════
-// Auto-fill saved Groq key
+// Auto-fill saved keys from localStorage
 window.addEventListener('DOMContentLoaded', () => {
-  const saved = localStorage.getItem('groq_key');
-  if (saved) {
-    document.getElementById('groq-key').value = saved;
-    state.groqKey = saved;
+  const groqKey = localStorage.getItem('groq_key');
+  if (groqKey) {
+    state.groqKey = groqKey;
+    const el = document.getElementById('cfg-groq-key');
+    if (el) el.value = groqKey;
+    updateBadge('groq', true);
+  }
+
+  const mlToken = localStorage.getItem('ml_token');
+  if (mlToken) {
+    state.mlToken = mlToken;
+    state.mlClientId = localStorage.getItem('ml_client_id') || '';
+    state.mlConnected = true;
+    const el = document.getElementById('cfg-ml-token');
+    if (el) el.value = mlToken;
+    const elId = document.getElementById('cfg-ml-client-id');
+    if (elId) elId.value = state.mlClientId;
+    updateBadge('ml', true);
+  }
+
+  const shopeeToken = localStorage.getItem('shopee_token');
+  if (shopeeToken) {
+    state.shopeeToken = shopeeToken;
+    state.shopeePartnerId = localStorage.getItem('shopee_partner_id') || '';
+    state.shopeeShopId = localStorage.getItem('shopee_shop_id') || '';
+    state.shopeeConnected = true;
+    const el = document.getElementById('cfg-shopee-token');
+    if (el) el.value = shopeeToken;
+    const elP = document.getElementById('cfg-shopee-partner-id');
+    if (elP) elP.value = state.shopeePartnerId;
+    const elS = document.getElementById('cfg-shopee-shop-id');
+    if (elS) elS.value = state.shopeeShopId;
+    updateBadge('shopee', true);
   }
 });
 
@@ -1031,40 +1126,75 @@ function showPage(id) {
 // API CONNECTIONS
 // ═══════════════════════════════════
 function connectGroq() {
-  const key = document.getElementById('groq-key').value.trim();
+  const key = document.getElementById('groq-key')?.value.trim();
   if (!key || !key.startsWith('gsk_')) { showNotif('⚠️ Chave inválida. Deve começar com gsk_'); return; }
   state.groqKey = key;
   localStorage.setItem('groq_key', key);
   showNotif('✅ Groq API Key salva!');
 }
 
-function connectML() {
-  const token = document.getElementById('ml-token').value.trim();
-  const clientId = document.getElementById('ml-client-id').value.trim();
+function saveGroq() {
+  const key = document.getElementById('cfg-groq-key').value.trim();
+  if (!key || !key.startsWith('gsk_')) { showNotif('⚠️ Chave inválida. Deve começar com gsk_'); return; }
+  state.groqKey = key;
+  localStorage.setItem('groq_key', key);
+  updateBadge('groq', true);
+  showNotif('✅ Groq API Key salva!');
+}
+
+function saveML() {
+  const token = document.getElementById('cfg-ml-token').value.trim();
+  const clientId = document.getElementById('cfg-ml-client-id').value.trim();
+  const clientSecret = document.getElementById('cfg-ml-client-secret').value.trim();
   if (!token) { showNotif('⚠️ Informe o Access Token do ML'); return; }
   state.mlToken = token;
   state.mlClientId = clientId;
   state.mlConnected = true;
-  const badge = document.getElementById('badge-ml');
-  badge.classList.add('connected');
-  badge.innerHTML = '<div class="led"></div>ML ✓';
+  localStorage.setItem('ml_token', token);
+  localStorage.setItem('ml_client_id', clientId);
+  updateBadge('ml', true);
   showNotif('✅ Mercado Livre conectado!');
 }
 
-function connectShopee() {
-  const token = document.getElementById('shopee-token').value.trim();
-  const partnerId = document.getElementById('shopee-partner-id').value.trim();
-  const shopId = document.getElementById('shopee-shop-id').value.trim();
-  if (!token || !partnerId) { showNotif('⚠️ Informe o Partner ID e Access Token da Shopee'); return; }
+function saveShopee() {
+  const token = document.getElementById('cfg-shopee-token').value.trim();
+  const partnerId = document.getElementById('cfg-shopee-partner-id').value.trim();
+  const shopId = document.getElementById('cfg-shopee-shop-id').value.trim();
+  const partnerKey = document.getElementById('cfg-shopee-partner-key').value.trim();
+  if (!token || !partnerId) { showNotif('⚠️ Informe ao menos o Partner ID e Access Token'); return; }
   state.shopeeToken = token;
   state.shopeePartnerId = partnerId;
   state.shopeeShopId = shopId;
   state.shopeeConnected = true;
-  const badge = document.getElementById('badge-shopee');
-  badge.classList.add('connected');
-  badge.innerHTML = '<div class="led"></div>Shopee ✓';
+  localStorage.setItem('shopee_token', token);
+  localStorage.setItem('shopee_partner_id', partnerId);
+  localStorage.setItem('shopee_shop_id', shopId);
+  updateBadge('shopee', true);
   showNotif('✅ Shopee conectada!');
 }
+
+function updateBadge(api, connected) {
+  const colors = { groq: 'var(--ai-light)', ml: 'var(--ml-yellow)', shopee: 'var(--shopee-light)' };
+  const labels = { groq: 'Groq IA ✓', ml: 'Mercado Livre ✓', shopee: 'Shopee ✓' };
+
+  // sidebar badge
+  const sb = document.getElementById('badge-' + api);
+  if (sb) {
+    sb.classList.toggle('connected', connected);
+    if (connected) sb.innerHTML = `<div class="led"></div><span>${labels[api]}</span>`;
+  }
+
+  // config page badge
+  const cb = document.getElementById('cfg-badge-' + api);
+  if (cb) {
+    cb.textContent = connected ? '✓ conectado' : 'não configurado';
+    cb.style.color = connected ? colors[api] : 'var(--text3)';
+    cb.style.background = connected ? `rgba(${api==='groq'?'167,139,250':api==='ml'?'255,230,0':'238,77,45'},0.1)` : 'var(--card2)';
+  }
+}
+
+function connectML() { saveML(); }
+function connectShopee() { saveShopee(); }
 
 // ═══════════════════════════════════
 // CHAT

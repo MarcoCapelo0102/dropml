@@ -991,6 +991,7 @@
             Acesse <a href="https://developers.mercadolivre.com.br" target="_blank" style="color:var(--ml-yellow);">developers.mercadolivre.com.br</a>,
             crie um app e gere o Access Token via OAuth.
           </p>
+          <button class="btn btn-yellow" onclick="loginML()" style="align-self:flex-start;">🔗 Conectar com Mercado Livre</button>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
             <div class="form-field">
               <label>App ID (Client ID)</label>
@@ -1002,10 +1003,10 @@
             </div>
           </div>
           <div class="form-field">
-            <label>Access Token</label>
+            <label>Access Token (preenchido automaticamente após login)</label>
             <input type="password" id="cfg-ml-token" placeholder="APP_USR-..." />
           </div>
-          <button class="btn btn-yellow" onclick="saveML()" style="align-self:flex-start;">✅ Conectar ML</button>
+          <button class="btn btn-ghost" onclick="saveML()" style="align-self:flex-start;">💾 Salvar manualmente</button>
         </div>
 
         <!-- SHOPEE -->
@@ -1079,6 +1080,22 @@ const state = {
 // ═══════════════════════════════════
 // Auto-fill saved keys from localStorage
 window.addEventListener('DOMContentLoaded', () => {
+  // Lê token do ML vindo do OAuth redirect
+  const urlParams = new URLSearchParams(window.location.search);
+  const mlTokenFromURL = urlParams.get('ml_token');
+  if (mlTokenFromURL) {
+    localStorage.setItem('ml_token', mlTokenFromURL);
+    state.mlToken = mlTokenFromURL;
+    state.mlConnected = true;
+    updateBadge('ml', true);
+    showNotif('✅ Mercado Livre conectado com sucesso!');
+    // Limpa a URL
+    window.history.replaceState({}, document.title, '/');
+    // Abre a aba config para mostrar o token
+    showPage('config');
+    const elToken = document.getElementById('cfg-ml-token');
+    if (elToken) elToken.value = mlTokenFromURL;
+  }
   const groqKey = localStorage.getItem('groq_key');
   if (groqKey) {
     state.groqKey = groqKey;
@@ -1131,6 +1148,11 @@ function connectGroq() {
   state.groqKey = key;
   localStorage.setItem('groq_key', key);
   showNotif('✅ Groq API Key salva!');
+}
+
+function loginML() {
+  const url = `https://auth.mercadolivre.com.br/authorization?response_type=code&client_id=972101452902949&redirect_uri=https://web-production-83acf.up.railway.app`;
+  window.location.href = url;
 }
 
 function saveGroq() {
